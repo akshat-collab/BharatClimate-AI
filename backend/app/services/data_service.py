@@ -31,6 +31,8 @@ FEATURES = [TEMP_COL, MIN_TEMP_COL, MAX_TEMP_COL, RAIN_COL, WIND_COL, PRESSURE_C
 
 # Cached DataFrames
 _df_cache: pd.DataFrame | None = None
+# (source frame, {lower-cased station name: its rows}); rebuilt when the frame changes
+_station_index: tuple[pd.DataFrame, Dict[str, pd.DataFrame]] | None = None
 
 
 def _invalidate_cache():
@@ -78,8 +80,13 @@ def get_all_states() -> List[str]:
 
 
 def get_city_records(city: str) -> pd.DataFrame:
+    global _station_index
     df = _load_csv()
-    return df[df["station_name"].str.lower() == city.lower()].reset_index(drop=True)
+    if _station_index is None or _station_index[0] is not df:
+        groups = df.groupby(df["station_name"].str.lower(), sort=False)
+        _station_index = (df, {name: rows.reset_index(drop=True) for name, rows in groups})
+    rows = _station_index[1].get(city.lower())
+    return df.iloc[0:0].copy() if rows is None else rows.copy()
 
 
 def get_latest_record(city: str) -> Dict:
