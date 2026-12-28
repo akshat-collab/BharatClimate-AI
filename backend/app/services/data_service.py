@@ -376,13 +376,14 @@ def build_alerts() -> List[Dict]:
                 "forecast_day": 1, "value": round(rain, 2),
                 "message": f"Heavy Rain: {rain:.1f} mm in latest record.",
             })
-        if abs(press - 1000) > 15 and wind > 10:
+        deviation = abs(press - 1013)
+        if deviation > 12 and wind > 10:
             alerts.append({
                 "city": name, "state": state,
                 "alert_type": "Extreme Weather", "severity": "High",
                 "probability": 0.70, "impact_level": "High",
-                "forecast_day": 1, "value": round(abs(press - 1000) + wind, 2),
-                "message": f"Pressure anomaly {abs(press-1000):.1f} hPa with elevated winds {wind:.1f} km/h.",
+                "forecast_day": 1, "value": round(deviation + wind, 2),
+                "message": f"Pressure anomaly {deviation:.1f} hPa with elevated winds {wind:.1f} km/h.",
             })
     return alerts
 
