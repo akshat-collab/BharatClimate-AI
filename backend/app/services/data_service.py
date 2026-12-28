@@ -31,6 +31,8 @@ FEATURES = [TEMP_COL, MIN_TEMP_COL, MAX_TEMP_COL, RAIN_COL, WIND_COL, PRESSURE_C
 
 # Cached DataFrames
 _df_cache: pd.DataFrame | None = None
+# (source frame, {lower-cased station name: its rows}); rebuilt when the frame changes
+_station_index: tuple[pd.DataFrame, Dict[str, pd.DataFrame]] | None = None
 
 
 def _invalidate_cache():
@@ -78,8 +80,13 @@ def get_all_states() -> List[str]:
 
 
 def get_city_records(city: str) -> pd.DataFrame:
+    global _station_index
     df = _load_csv()
-    return df[df["station_name"].str.lower() == city.lower()].reset_index(drop=True)
+    if _station_index is None or _station_index[0] is not df:
+        groups = df.groupby(df["station_name"].str.lower(), sort=False)
+        _station_index = (df, {name: rows.reset_index(drop=True) for name, rows in groups})
+    rows = _station_index[1].get(city.lower())
+    return df.iloc[0:0].copy() if rows is None else rows.copy()
 
 
 def get_latest_record(city: str) -> Dict:
@@ -376,13 +383,14 @@ def build_alerts() -> List[Dict]:
                 "forecast_day": 1, "value": round(rain, 2),
                 "message": f"Heavy Rain: {rain:.1f} mm in latest record.",
             })
-        if abs(press - 1000) > 15 and wind > 10:
+        deviation = abs(press - 1013)
+        if deviation > 12 and wind > 10:
             alerts.append({
                 "city": name, "state": state,
                 "alert_type": "Extreme Weather", "severity": "High",
                 "probability": 0.70, "impact_level": "High",
-                "forecast_day": 1, "value": round(abs(press - 1000) + wind, 2),
-                "message": f"Pressure anomaly {abs(press-1000):.1f} hPa with elevated winds {wind:.1f} km/h.",
+                "forecast_day": 1, "value": round(deviation + wind, 2),
+                "message": f"Pressure anomaly {deviation:.1f} hPa with elevated winds {wind:.1f} km/h.",
             })
     return alerts
 
