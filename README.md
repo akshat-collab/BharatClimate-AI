@@ -194,7 +194,7 @@ All application data endpoints are prefixed with `/api`.
 Example:
 
 ```powershell
-curl "http://localhost:8000/api/predict" -Method POST -Headers @{ "Content-Type" = "application/json" } -Body '{"station_name":"Mumbai","days":14}'
+curl "http://localhost:8000/api/predict" -Method POST -Headers @{ "Content-Type" = "application/json" } -Body '{"station_name":"Bombay / Santacruz","days":14}'
 ```
 
 ## Development

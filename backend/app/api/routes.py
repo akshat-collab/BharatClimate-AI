@@ -47,7 +47,7 @@ def get_states():
 
 # ── Forecast endpoints ────────────────────────────────────────────────────────
 
-@router.get("/forecast/{city}")
+@router.get("/forecast/{city:path}")
 def get_forecast(city: str, days: int = 14):
     try:
         return generate_forecast_payload(city)
@@ -70,7 +70,7 @@ def forecast_cities(days: int = 14, limit: int = 50):
 
 # ── Risk endpoint ─────────────────────────────────────────────────────────────
 
-@router.get("/risk/{city}")
+@router.get("/risk/{city:path}")
 def get_risk(city: str, day: int = 7):
     latest = get_latest_record(city)
     if not latest:
