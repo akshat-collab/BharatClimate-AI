@@ -119,6 +119,13 @@ ClimateAI India/
 - npm
 - Docker and Docker Compose (optional)
 
+Clone the repository first:
+
+```powershell
+git clone https://github.com/akshat-collab/BharatClimate-AI.git
+cd BharatClimate-AI
+```
+
 ### 1. Start the backend
 
 ```powershell
